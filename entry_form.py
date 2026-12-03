@@ -89,53 +89,63 @@ class EntryForm:
 
     # Return the Entry widget so its value can be read later
     def make_field(self, text, row):
-        #
+        #seld.make_label is a func that makes label and takes in text and row and makes label for input field 
         self.make_label(text, row)
+        #tk.entry makes input field and width is 30 and font is 11 arial and it is in row col 1 and padded 
         field = tk.Entry(self.frame, width=30, font=("Arial", 11))
         field.grid(row=row, column=1, padx=10, pady=5)
         return field
 
-    # Lab 8 counter exercise: update a number and refresh its label.
+    # Lab 8 counter exercise and it is  update a number and refresh its label
     def increase_rating(self):
         if self.rating < 5:
             self.rating += 1
         self.rating_label.config(text=str(self.rating) + " / 5")
 
-    # Keep the rating within the allowed range of 1 to 5.
+    # Keep the rating within the allowed range of 1 to 5
     def decrease_rating(self):
         if self.rating > 1:
             self.rating -= 1
+            #what this means is it will update label and show the new rating and out of 5 
         self.rating_label.config(text=str(self.rating) + " / 5")
 
     def load_entry(self, entry):
-        # Lecture 10 slide 14: stub data supports independent development.
-        # Practice version uses a dictionary for an existing entry.
+        # Lecture 10 and it from an existing entry and laod into the form fields 
+        # this dictonaru is used to map the form fields to cotepsnding keys 
         for field, key in [(self.coffee_name, "coffee_name"), (self.cafe_name, "cafe_name"),
                            (self.origin, "origin"), (self.price, "price")]:
+            #field.delete (0,tk.END) mean delete all the text in the input field 
+        
             field.delete(0, tk.END)
+            #convert value to string and inserts it into field 
             field.insert(0, str(entry[key]))
         self.entry_type.set(entry["entry_type"])
+        #set slider to the roast level saved pervously 
         self.roast_level.set(entry["roast_level"])
+        #set slider to the rating saved pervously 
         self.rating = int(entry["rating"])
+        #this config is used to update the label that show the rating and out of 5 
         self.rating_label.config(text=str(self.rating) + " / 5")
+        #this deletes all text in the notes text box 
         self.notes.delete("1.0", tk.END)
         self.notes.insert("1.0", entry["notes"])
 
     def save_entry(self):
-        # Lecture 10 slides 11–12: validate data separately and display errors in the view.
+        # Lecture 10 and shows how to validate data separately and display errors in the view
         name = self.coffee_name.get().strip()
         price = self.price.get()
         roast = self.roast_level.get()
+        #validate_entry is a func that checks if the input is vaild and returns error message if not 
         error = validate_entry(name, price, self.rating, roast)
         if error != "":
             messagebox.showerror("Invalid entry", error, parent=self.window)
             return
-        # Lecture 10 slide 24: dictionaries represent named record fields.
+        
         data = {"coffee_name": name, "entry_type": self.entry_type.get(),
                 "cafe_name": self.cafe_name.get(), "origin": self.origin.get(),
                 "roast_level": roast, "price": float(price), "rating": self.rating,
                 "notes": self.notes.get("1.0", "end-1c")}
-        # Preview only: no CSV or group storage is modified.
+        
         print(data)
         messagebox.showinfo("Practice preview", "Valid entry: " + name + "\nData printed to terminal.", parent=self.window)
         self.window.destroy()
@@ -145,16 +155,3 @@ class EntryForm:
         self.window.destroy()
 
 
-# Independent practice launcher.
-if __name__ == "__main__":
-    root = tk.Tk()
-    root.title("Coffee Diary Practice")
-    # Lecture 7: centre the practice launcher buttons in a parent frame.
-    launcher = tk.Frame(root)
-    launcher.pack(expand=True, padx=30, pady=30)
-    tk.Button(launcher, text="New entry", command=lambda: EntryForm(root)).pack(padx=30, pady=15)
-    sample = {"coffee_name": "Vanilla latte", "entry_type": "Café Drink",
-              "cafe_name": "Corner Café", "origin": "", "roast_level": 3,
-              "price": 5.75, "rating": 5, "notes": "Creamy texture."}
-    tk.Button(launcher, text="Edit sample", command=lambda: EntryForm(root, sample)).pack(pady=10)
-    root.mainloop()

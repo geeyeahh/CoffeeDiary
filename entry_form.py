@@ -1,0 +1,160 @@
+import tkinter as tk
+from tkinter import messagebox, ttk
+from validation import validate_entry
+
+#makes class that holds coffee entry form 
+class EntryForm:
+#it initialises the form and also make optimal existing coffee entry!
+    def __init__(self, parent, entry=None):
+        # Lecture 10 what it does is make a seperate window for the form
+        self.window = tk.Toplevel(parent)
+        #chnage the window title. It depends on if theres an already exisiting entry or if theres a new one 
+        self.window.title("Add tasting" if entry is None else "Edit tasting")
+        #the background colour for window 
+        self.window.configure(bg="#FAF7EF")
+        # taught lecture 7 and makes a frame that takes all the form widgets and holds them 
+        self.frame = tk.Frame(self.window, bg="#FAF7EF")
+        #also lecture 7 and it centres the frame and lots horiztonal and verticla spacing is added 
+        self.frame.pack(expand=True, padx=20, pady=20)
+        #just stores the already existing entry if there was one already provided 
+        self.entry = entry
+        # learned lab 8 basically setting the starting rating to 3 
+        self.rating = 3
+        # learned lecture 11 and Stringvar stores the coffee type that was selected 
+        self.entry_type = tk.StringVar(self.window, value="Coffee Beans")
+        #also shown leccture 11! and IntVar makes the roast level into interger and stores it 
+        self.roast_level = tk.IntVar(self.window, value=3)
+
+        #shown lecture 7 and makes heading. It is strecthed across both the coloums
+
+        tk.Label(self.frame, text="Coffee Tasting", font=("Arial", 16, "bold"),
+                 bg="#EAE0D0").grid(row=0, column=0, columnspan=2, sticky="ew", pady=10)
+
+        # also shown lecture 10 and what this does is an input field to put the coffee name in 
+        self.coffee_name = self.make_field("Coffee name", 1)
+        #makes a input field to show where coffee was purchased at 
+        self.cafe_name = self.make_field("Purchased at", 2)
+        #a input field for where the beans orginated from
+        self.origin = self.make_field("Bean origin", 3)
+        #input field for whaat the price is but in candaian dollars 
+        self.price = self.make_field("Price (CAD)", 4)
+
+        #makes a label for the coffee type dropdown 
+
+        self.make_label("Entry type", 5)
+        # makes dropdown menu! with tow diff optiond and stores it in entry_type variable 
+        tk.OptionMenu(self.frame, self.entry_type, "Coffee Beans", "Café Drink").grid(row=5, column=1, sticky="ew")
+
+        # Lecture 10 slide 33 identifies the level of roast for coffee beans and stores in roast_level variable 
+        self.make_label("Roast level", 6)
+        #tk.scale makes a slider that stores value in roast_level variable and is horiztonal that ranges from 1 to 5 
+        tk.Scale(self.frame, from_=1, to=5, orient=tk.HORIZONTAL,
+                 variable=self.roast_level, bg="#FAF7EF").grid(row=6, column=1, sticky="ew")
+
+        # Lecture 12 and make text box for tasting notes and store in notes variable :)
+        self.make_label("Tasting notes", 7)
+        #this is just a text book that wide 30 characters, 5 lines high and the front is 11 arial
+        self.notes = tk.Text(self.frame, width=30, height=5, font=("Arial", 11))
+        #this is just the grid position for the notest text box and adds padding side to side 
+        self.notes.grid(row=7, column=1, padx=10, pady=8)
+
+        # pretty similar to the counter excercise from lab 8 
+        self.make_label("Personal rating", 8)
+        #tk.frames make frame to groups and button labels and bg is same as rest of form 
+        rating_frame = tk.Frame(self.frame, bg="#FAF7EF")
+        #rating form is in row 8 coloum 1 and with lil padding on top/ bottom
+        rating_frame.grid(row=8, column=1, pady=8)
+        #make minus button calls and decrease_ rating func when clicked and on the left side of frame!
+        tk.Button(rating_frame, text="-", command=self.decrease_rating).pack(side=tk.LEFT)
+        #make label that display starting rating of 3 out of 5 and bg the same as rest of form 
+        self.rating_label = tk.Label(rating_frame, text="3 / 5", bg="#FAF7EF")
+        self.rating_label.pack(side=tk.LEFT, padx=10)
+        #make plus button calls and increase_rating func when clicked on!! and is on the left side of frame 
+        tk.Button(rating_frame, text="+", command=self.increase_rating).pack(side=tk.LEFT)
+
+       #was taught lec 10 and 12  
+        # this helps avoid custom foreground/background conflicts on macOs and was pretty useful actually 
+        tk.Button(self.frame, text="Cancel", command=self.cancel_entry).grid(row=9, column=0, pady=15)
+        #self.frame is the parent of the button and when you click it it calls the save_entry func and is in row 9 col 1 and padded 
+        ttk.Button(self.frame, text="Save entry", command=self.save_entry).grid(row=9, column=1, pady=15)
+        #if theres no entry then it will just make new entry but if there a entry then will laod the exisiting entry into the form 
+        if entry is not None:
+            self.load_entry(entry)
+
+    # taught lec 7 mostly bout  grid positions labels by row and column
+    def make_label(self, text, row):
+        #sticky means the label will be aligned to left side of the cell and i learned this from lec 7 about padding and padx
+        tk.Label(self.frame, text=text, font=("Arial", 11), bg="#FAF7EF",
+                 fg="#29251F").grid(row=row, column=0, sticky="w", padx=10, pady=5)
+
+    # Return the Entry widget so its value can be read later
+    def make_field(self, text, row):
+        #
+        self.make_label(text, row)
+        field = tk.Entry(self.frame, width=30, font=("Arial", 11))
+        field.grid(row=row, column=1, padx=10, pady=5)
+        return field
+
+    # Lab 8 counter exercise: update a number and refresh its label.
+    def increase_rating(self):
+        if self.rating < 5:
+            self.rating += 1
+        self.rating_label.config(text=str(self.rating) + " / 5")
+
+    # Keep the rating within the allowed range of 1 to 5.
+    def decrease_rating(self):
+        if self.rating > 1:
+            self.rating -= 1
+        self.rating_label.config(text=str(self.rating) + " / 5")
+
+    def load_entry(self, entry):
+        # Lecture 10 slide 14: stub data supports independent development.
+        # Practice version uses a dictionary for an existing entry.
+        for field, key in [(self.coffee_name, "coffee_name"), (self.cafe_name, "cafe_name"),
+                           (self.origin, "origin"), (self.price, "price")]:
+            field.delete(0, tk.END)
+            field.insert(0, str(entry[key]))
+        self.entry_type.set(entry["entry_type"])
+        self.roast_level.set(entry["roast_level"])
+        self.rating = int(entry["rating"])
+        self.rating_label.config(text=str(self.rating) + " / 5")
+        self.notes.delete("1.0", tk.END)
+        self.notes.insert("1.0", entry["notes"])
+
+    def save_entry(self):
+        # Lecture 10 slides 11–12: validate data separately and display errors in the view.
+        name = self.coffee_name.get().strip()
+        price = self.price.get()
+        roast = self.roast_level.get()
+        error = validate_entry(name, price, self.rating, roast)
+        if error != "":
+            messagebox.showerror("Invalid entry", error, parent=self.window)
+            return
+        # Lecture 10 slide 24: dictionaries represent named record fields.
+        data = {"coffee_name": name, "entry_type": self.entry_type.get(),
+                "cafe_name": self.cafe_name.get(), "origin": self.origin.get(),
+                "roast_level": roast, "price": float(price), "rating": self.rating,
+                "notes": self.notes.get("1.0", "end-1c")}
+        # Preview only: no CSV or group storage is modified.
+        print(data)
+        messagebox.showinfo("Practice preview", "Valid entry: " + name + "\nData printed to terminal.", parent=self.window)
+        self.window.destroy()
+
+    # Close the form without saving.
+    def cancel_entry(self):
+        self.window.destroy()
+
+
+# Independent practice launcher.
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Coffee Diary Practice")
+    # Lecture 7: centre the practice launcher buttons in a parent frame.
+    launcher = tk.Frame(root)
+    launcher.pack(expand=True, padx=30, pady=30)
+    tk.Button(launcher, text="New entry", command=lambda: EntryForm(root)).pack(padx=30, pady=15)
+    sample = {"coffee_name": "Vanilla latte", "entry_type": "Café Drink",
+              "cafe_name": "Corner Café", "origin": "", "roast_level": 3,
+              "price": 5.75, "rating": 5, "notes": "Creamy texture."}
+    tk.Button(launcher, text="Edit sample", command=lambda: EntryForm(root, sample)).pack(pady=10)
+    root.mainloop()

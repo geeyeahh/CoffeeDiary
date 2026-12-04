@@ -68,7 +68,7 @@ class EntryDetails:
         self.rating_label.pack(side="left", padx=15)
 
 
-            # Tasting notes heading
+        # Tasting notes heading
         self.notes_heading = ctk.CTkLabel(
             master=parent,
             text="Tasting Notes",

@@ -80,7 +80,7 @@ class CoffeeDiaryApp:
         file_menu.add_command(label="Exit", command=self.quit_app)
         file_button.config(menu=file_menu)
         
-###taste history container ###
+###Tasting history container ###
         #Tasting history frame(from CTK Frame-Arguments)
         history_frame = ctk.CTkFrame(
             master=outer_frame,
@@ -104,7 +104,7 @@ class CoffeeDiaryApp:
         )
         history_label.pack(anchor="w", padx=30, pady=10)
 
-# Ttk styling from lec 10 #
+        # Ttk styling from lec 10 #
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("Treeview.Heading", background=HEADER)
@@ -198,7 +198,7 @@ class CoffeeDiaryApp:
 ##Table selection ###
         self.tree.bind("<<TreeviewSelect>>", self.select_coffee)
 
-### Entry action ###
+### Entry action/needed to be replaced by group mates' files ###
     def open_entry(self):
         print("New Entry button clicked")
 
@@ -236,7 +236,7 @@ class CoffeeDiaryApp:
             self.window.destroy()
 
 
-### show details for selected coffee ###
+### show details for selected coffee/needs to connect storagy and entry ###
     def select_coffee(self, event):
         selected = self.tree.selection()
 

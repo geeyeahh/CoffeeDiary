@@ -88,15 +88,15 @@ class EntryDetails:
         )
         self.notes_label.pack(anchor="w", padx=15)
 
-        # Update selected coffee information
-    def show_details(self,coffee):
-        self.name_label.configure(text=coffee["coffee_name"])
-        self.cafe_label.configure(text="Café: " + coffee["cafe_name"])
-        self.origin_label.configure(text="Origin: " + coffee["origin"])
-        self.roast_label.configure(text="Roast Level: " + str(coffee["roast_level"]))
-        self.price_label.configure(text="Price: $" + str(coffee["price"]))
-        self.rating_label.configure(text="Rating: " + str(coffee["rating"]) + "/5")
-        self.notes_label.configure(text=coffee["notes"])
+    # Update selected coffee information
+    def show_details(self, coffee):
+        self.name_label.configure(text=coffee.coffee_name)
+        self.cafe_label.configure(text="Café: " + coffee.cafe_name)
+        self.origin_label.configure(text="Origin: " + coffee.origin)
+        self.roast_label.configure(text="Roast Level: " + str(coffee.roast_level))
+        self.price_label.configure(text="Price: $" + str(coffee.price))
+        self.rating_label.configure(text="Rating: " + str(coffee.rating) + "/5")
+        self.notes_label.configure(text=coffee.notes)
 
         # Clear coffee information
     def clear_details(self):

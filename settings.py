@@ -7,7 +7,7 @@ WINDOW_HEIGHT = 700
 CSV_FILE = "coffee_data.csv"
 CSV_COLUMNS = ("id",
            "coffee_name",
-           "entry_time",
+           "entry_type",
            "cafe_name",
            "origin",
            "roast_level",

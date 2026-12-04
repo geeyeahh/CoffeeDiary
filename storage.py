@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 from uuid import uuid4
 
-from Coffee import CoffeeEntry
+from coffee import CoffeeEntry
 
 
 CSV_FILE = Path(__file__).with_name("coffee_data.csv")

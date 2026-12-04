@@ -1,11 +1,15 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 from validation import validate_entry
+from coffee import CoffeeEntry
+from storage import CoffeeStorage
 
 #makes class that holds coffee entry form 
 class EntryForm:
 #it initialises the form and also make optimal existing coffee entry!
-    def __init__(self, parent, entry=None):
+    def __init__(self, parent, entry=None, on_save=None):
+        # initializing storage to save coffee entries to the CSV file
+        self.storage = CoffeeStorage()
         # Lecture 10 what it does is make a seperate window for the form
         self.window = tk.Toplevel(parent)
         #chnage the window title. It depends on if theres an already exisiting entry or if theres a new one 
@@ -24,6 +28,8 @@ class EntryForm:
         self.entry_type = tk.StringVar(self.window, value="Coffee Beans")
         #also shown leccture 11! and IntVar makes the roast level into interger and stores it 
         self.roast_level = tk.IntVar(self.window, value=3)
+        # Store the callback to refresh the main screen after saving
+        self.on_save = on_save
 
         #shown lecture 7 and makes heading. It is strecthed across both the coloums
 
@@ -112,23 +118,27 @@ class EntryForm:
     def load_entry(self, entry):
         # Lecture 10 and it from an existing entry and laod into the form fields 
         # this dictonaru is used to map the form fields to cotepsnding keys 
-        for field, key in [(self.coffee_name, "coffee_name"), (self.cafe_name, "cafe_name"),
-                           (self.origin, "origin"), (self.price, "price")]:
+        for field, value in [
+            (self.coffee_name, entry.coffee_name),
+            (self.cafe_name, entry.cafe_name),
+            (self.origin, entry.origin),
+            (self.price, entry.price)
+        ]:
             #field.delete (0,tk.END) mean delete all the text in the input field 
         
             field.delete(0, tk.END)
             #convert value to string and inserts it into field 
-            field.insert(0, str(entry[key]))
-        self.entry_type.set(entry["entry_type"])
-        #set slider to the roast level saved pervously 
-        self.roast_level.set(entry["roast_level"])
+            field.insert(0, str(entry[value]))
+        self.entry_type.set(entry.entry_type)
+        #set slider to the roast level saved pervously
+        self.roast_level.set(entry.roast_level)
         #set slider to the rating saved pervously 
-        self.rating = int(entry["rating"])
+        self.rating = int(entry.rating)
         #this config is used to update the label that show the rating and out of 5 
         self.rating_label.config(text=str(self.rating) + " / 5")
         #this deletes all text in the notes text box 
         self.notes.delete("1.0", tk.END)
-        self.notes.insert("1.0", entry["notes"])
+        self.notes.insert("1.0", entry.notes)
 
     def save_entry(self):
         # Lecture 10 and shows how to validate data separately and display errors in the view
@@ -145,13 +155,28 @@ class EntryForm:
                 "cafe_name": self.cafe_name.get(), "origin": self.origin.get(),
                 "roast_level": roast, "price": float(price), "rating": self.rating,
                 "notes": self.notes.get("1.0", "end-1c")}
-        
+        # Create a CoffeeEntry object using the validated form data
+        if self.entry is not None:
+            # Keep the original ID when updating an existing entry
+            data["id"] = self.entry.id
+            entry = CoffeeEntry(**data)
+            self.storage.update_entry(entry)
+        else:
+            # Create a new entry if no existing entry was provided
+            entry = CoffeeEntry(**data)
+            self.storage.add_entry(entry)
+        # Refresh the main screen if a callback was provided
+        if self.on_save:
+            self.on_save()
+
         print(data)
-        messagebox.showinfo("Practice preview", "Valid entry: " + name + "\nData printed to terminal.", parent=self.window)
+        messagebox.showinfo("Success", "Coffee entry saved!", parent=self.window)
         self.window.destroy()
 
     # Close the form without saving.
     def cancel_entry(self):
         self.window.destroy()
+
+
 
 

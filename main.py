@@ -1,7 +1,9 @@
 from tkinter import messagebox, ttk
 import customtkinter as ctk
 import tkinter as tk
+from entry_form import EntryForm
 from entry_details import EntryDetails
+from storage import CoffeeStorage
 
 
 #colour palette
@@ -15,6 +17,8 @@ class CoffeeDiaryApp:
     def __init__(self):
 #colour of the window
         self.window = ctk.CTk()
+# Initialize storage to access saved coffee entries
+        self.storage = CoffeeStorage()
         self.window.title("Coffee Tasting Diary")
         self.window.geometry("1000x700")
         self.window.configure(fg_color=BACKGROUND) 
@@ -92,7 +96,7 @@ class CoffeeDiaryApp:
         )
         history_frame.pack(fill="both", expand=True, padx=15, pady=5)
 
-        #Tasting history label --CTkLable, Lecture 7.
+        #Tasting history label --CTkLabel, Lecture 7.
         history_label = ctk.CTkLabel(
             master=history_frame,
             text="Tasting History",
@@ -135,10 +139,9 @@ class CoffeeDiaryApp:
         # Display the table
         self.tree.pack(expand=True, fill="both", padx=15, pady=10)
 
-        # Temporary coffee records for testing
-        self.tree.insert("", "end", values=("Vanilla Latte", "5/5"))
-        self.tree.insert("", "end", values=("Flat White", "4/5"))
-        self.tree.insert("", "end", values=("Iced Americano", "3/5"))
+
+        # Display saved coffee entries from the CSV file
+        self.refresh_table()
 
         # Temporary coffee information
         self.sample_coffees = {
@@ -201,6 +204,25 @@ class CoffeeDiaryApp:
 ### Entry action ###
     def open_entry(self):
         print("New Entry button clicked")
+        EntryForm(self.window, on_save=self.refresh_table)
+
+### Refresh tasting history table ###
+    def refresh_table(self):
+        # Remove existing rows from the table
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        # Load saved coffee entries from the CSV file
+        entries = self.storage.load_entries()
+
+        # Add each saved entry to the table
+        for entry in entries:
+            self.tree.insert(
+                "",
+                "end",
+                iid=entry.id,
+                values=(entry.coffee_name, f"{entry.rating}/5")
+            )
 
     def edit_selected(self):
         selected = self.tree.selection()
@@ -208,6 +230,19 @@ class CoffeeDiaryApp:
         if not selected:
             messagebox.showwarning("No Selection", "Please select a coffee entry.")
             return
+
+        # Get the ID of the selected coffee entry
+        entry_id = selected[0]
+
+        # Retrieve the selected entry from storage
+        entry = self.storage.get_entry(entry_id)
+
+        if entry is None:
+            messagebox.showerror("Error", "Could not find this coffee entry.")
+            return
+
+        # Open the form with the existing entry and refresh callback
+        EntryForm(self.window, entry=entry, on_save=self.refresh_table)
         print("Edit button clicked")
 
     def delete_selected(self):
@@ -222,8 +257,16 @@ class CoffeeDiaryApp:
             "Are you sure you want to delete this coffee entry?"
         )
 
-        if answer:
-            print("Delete confirmed")
+        # Get the ID of the selected coffee entry
+        entry_id = selected[0]
+
+        # Delete the entry from storage
+        self.storage.delete_entry(entry_id)
+
+        # Refresh the tasting history table
+        self.refresh_table()
+
+        messagebox.showinfo("Success", "Coffee entry deleted successfully.")
 
 
 ### confirm before exiting ###
@@ -241,11 +284,14 @@ class CoffeeDiaryApp:
         selected = self.tree.selection()
 
         if selected:
-            values = self.tree.item(selected[0], "values")
-            coffee_name = values[0]
+            # Get the ID of the selected coffee entry
+            entry_id = selected[0]
 
-            if coffee_name in self.sample_coffees:
-                self.details.show_details(self.sample_coffees[coffee_name])
+            # Retrieve the selected entry from storage
+            entry = self.storage.get_entry(entry_id)
+
+            if entry:
+                self.details.show_details(entry)
             else:
                 self.details.clear_details()
         else:

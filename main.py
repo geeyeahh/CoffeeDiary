@@ -4,6 +4,7 @@ import tkinter as tk
 from entry_form import EntryForm
 from entry_details import EntryDetails
 from storage import CoffeeStorage
+from settings import WINDOW_WIDTH, WINDOW_HEIGHT, MAX_RATING
 
 
 #colour palette
@@ -20,7 +21,8 @@ class CoffeeDiaryApp:
 # Initialize storage to access saved coffee entries
         self.storage = CoffeeStorage()
         self.window.title("Coffee Tasting Diary")
-        self.window.geometry("1000x700")
+        # Window dimensions imported from settings.py
+        self.window.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.window.configure(fg_color=BACKGROUND) 
 # Outer border ---
         outer_frame = ctk.CTkFrame(
@@ -118,7 +120,8 @@ class CoffeeDiaryApp:
             history_frame,
             columns=("coffee_name", "rating"),
             show="headings",
-            selectmode="browse"
+            selectmode="browse",
+            height=6
         )
 
         # Set up column headings (Lecture 10)
@@ -143,18 +146,7 @@ class CoffeeDiaryApp:
         # Display saved coffee entries from the CSV file
         self.refresh_table()
 
-        # Temporary coffee information
-        self.sample_coffees = {
-            "Vanilla Latte": {
-                "coffee_name": "Vanilla Latte",
-                "cafe_name": "Local Cafe",
-                "origin": "Brazil",
-                "roast_level": 3,
-                "price": 6.50,
-                "rating": 5,
-                "notes": "Smooth, creamy and slightly sweet."
-            }
-        }
+       
 ###Entry details container####
         #Entry details frame(from CTK Frame-Arguments)
         details_frame = ctk.CTkFrame(
@@ -201,7 +193,7 @@ class CoffeeDiaryApp:
 ##Table selection ###
         self.tree.bind("<<TreeviewSelect>>", self.select_coffee)
 
-### Entry action/needed to be replaced by group mates' files ###
+### Open entry form (connected to entry_form.py) ###
     def open_entry(self):
         print("New Entry button clicked")
         EntryForm(self.window, on_save=self.refresh_table)
@@ -221,51 +213,59 @@ class CoffeeDiaryApp:
                 "",
                 "end",
                 iid=entry.id,
-                values=(entry.coffee_name, f"{entry.rating}/5")
+                values=(entry.coffee_name, f"{entry.rating}/{MAX_RATING}")
             )
-
+    #Event handling for edit button and delete button (connected to storage.py and entry_form.py)lec 8 ###
     def edit_selected(self):
-        selected = self.tree.selection()
+        selected = self.tree.selection() #lec 10: treeview selection
 
+        #check if coffee entry has been selected(lec 9, messagebox types-showwarining()
         if not selected:
             messagebox.showwarning("No Selection", "Please select a coffee entry.")
             return
 
-        # Get the ID of the selected coffee entry
+        # Get the ID of the selected coffee entry(lec 10: treeview item ID)
         entry_id = selected[0]
 
-        # Retrieve the selected entry from storage
+        # Retrieve the selected entry from storage.py
         entry = self.storage.get_entry(entry_id)
 
+        #lec 9-messagebox.showerror() is used to display an error message if the entry is not found in storage
         if entry is None:
             messagebox.showerror("Error", "Could not find this coffee entry.")
             return
 
-        # Open the form with the existing entry and refresh callback
+        # Open the form with the existing entry and refresh callback(lec 8-callback )
         EntryForm(self.window, entry=entry, on_save=self.refresh_table)
         print("Edit button clicked")
 
+    #delet th selected coffee entry(lec8-event handling and button callback)
     def delete_selected(self):
         selected = self.tree.selection()
 
         if not selected:
             messagebox.showwarning("No Selection", "Please select a coffee entry.")
             return
-
+        #confirm with users before deleting(lec9-messagebox -askyesno)
         answer = messagebox.askyesno(
             "Confirm Deletion",
             "Are you sure you want to delete this coffee entry?"
         )
+        if not answer:
+            return
 
-        # Get the ID of the selected coffee entry
+        # Get the ID of the selected coffee entry(treeview item ID)
         entry_id = selected[0]
 
-        # Delete the entry from storage
+        # Delete the entry from storage.py
         self.storage.delete_entry(entry_id)
 
-        # Refresh the tasting history table
+        # Refresh the tasting history table.py
         self.refresh_table()
 
+        # Clear the deleted coffee's details
+        self.details.clear_details()
+        #show info (lec 9)
         messagebox.showinfo("Success", "Coffee entry deleted successfully.")
 
 
@@ -279,7 +279,7 @@ class CoffeeDiaryApp:
             self.window.destroy()
 
 
-### show details for selected coffee/needs to connect storagy and entry ###
+###Display selected coffee (connected to storage.py and entry_details.py) ###
     def select_coffee(self, event):
         selected = self.tree.selection()
 
@@ -302,4 +302,3 @@ def main():
     app = CoffeeDiaryApp()
     app.window.mainloop()
 main()
-

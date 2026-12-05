@@ -128,7 +128,7 @@ class EntryForm:
         
             field.delete(0, tk.END)
             #convert value to string and inserts it into field 
-            field.insert(0, str(entry[value]))
+            field.insert(0, str(value))
         self.entry_type.set(entry.entry_type)
         #set slider to the roast level saved pervously
         self.roast_level.set(entry.roast_level)

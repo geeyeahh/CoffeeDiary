@@ -3,9 +3,10 @@ from pathlib import Path
 from uuid import uuid4
 
 from coffee import CoffeeEntry
+from settings import CSV_FILE, CSV_COLUMNS
 
 
-CSV_FILE = Path(__file__).with_name("coffee_data.csv")
+CSV_PATH = Path(__file__).with_name(CSV_FILE)
 
 FIELD_NAMES = [
     "id", "coffee_name", "entry_type", "cafe_name", "origin",
@@ -14,7 +15,7 @@ FIELD_NAMES = [
 
 
 class CoffeeStorage:
-    def __init__(self, file_path=CSV_FILE):
+    def __init__(self, file_path=CSV_PATH):
         self.file_path = Path(file_path)
 
         if not self.file_path.exists():
@@ -46,7 +47,7 @@ class CoffeeStorage:
     def _save_entries(self, entries):
         """Write the header and all entries to the CSV file."""
         with self.file_path.open("w", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=FIELD_NAMES)
+            writer = csv.DictWriter(file, fieldnames=CSV_COLUMNS)
             writer.writeheader()
 
             for entry in entries:
@@ -57,7 +58,7 @@ class CoffeeStorage:
         entry.id = uuid4().hex
 
         with self.file_path.open("a", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=FIELD_NAMES)
+            writer = csv.DictWriter(file, fieldnames=CSV_COLUMNS)
             writer.writerow(entry.to_dict())
 
         return entry

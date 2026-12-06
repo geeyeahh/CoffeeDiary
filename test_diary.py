@@ -168,5 +168,5 @@ class TestCoffeeDiary(unittest.TestCase):
         self.assertEqual(saved_coffee.coffee_name, "Eggnog Latte")
         self.assertEqual(saved_coffee.rating, 2)
 
-    if __name__ == "__main__":
-        unittest.main()
+if __name__ == "__main__":
+    unittest.main()

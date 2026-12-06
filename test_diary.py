@@ -91,6 +91,7 @@ class TestCoffeeDiary(unittest.TestCase):
         coffee.rating = 2
 
         # save the updated entry
+        self.storage.update_entry(coffee)
         updated_coffee = self.storage.get_entry(coffee.id)
 
         # checking that the info was updated correctly

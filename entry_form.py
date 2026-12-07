@@ -145,16 +145,23 @@ class EntryForm:
         name = self.coffee_name.get().strip()
         price = self.price.get()
         roast = self.roast_level.get()
-        #validate_entry is a func that checks if the input is valid and returns error message if not
-        error = validate_entry(name, price, self.rating, roast)
+
+        # Retrieve additional fields using the existing get() method
+        cafe = self.cafe_name.get().strip()
+        origin = self.origin.get().strip()
+        notes = self.notes.get("1.0", "end-1c").strip()
+
+        # Lecture 8: Input validation concepts
+        # Adapted from the group's existing validation function
+        error = validate_entry(name, price, self.rating, roast, cafe, origin, notes)
         if error != "":
             messagebox.showerror("Invalid entry", error, parent=self.window)
             return
 
         data = {"coffee_name": name, "entry_type": self.entry_type.get(),
-                "cafe_name": self.cafe_name.get(), "origin": self.origin.get(),
-                "roast_level": roast, "price": float(price), "rating": self.rating,
-                "notes": self.notes.get("1.0", "end-1c")}
+        "cafe_name": cafe, "origin": origin,
+        "roast_level": roast, "price": float(price), "rating": self.rating,
+        "notes": notes}
         # Create a CoffeeEntry object using the validated form data
         if self.entry is not None:
             # Keep the original ID when updating an existing entry

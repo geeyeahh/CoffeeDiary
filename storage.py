@@ -8,11 +8,6 @@ from settings import CSV_FILE, CSV_COLUMNS
 
 CSV_PATH = Path(__file__).with_name(CSV_FILE)
 
-FIELD_NAMES = [
-    "id", "coffee_name", "entry_type", "cafe_name", "origin",
-    "roast_level", "price", "rating", "notes"
-]
-
 
 class CoffeeStorage:
     def __init__(self, file_path=CSV_PATH):
